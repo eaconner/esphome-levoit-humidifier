@@ -199,64 +199,64 @@ void Levoit::command_sync_() {
       send_command_(LevoitCommand {
         .payloadType = LevoitPayloadType::SET_MIST_LEVEL,
         .packetType = LevoitPacketType::SEND_MESSAGE,
-        .payload = {0x00, 0x00, 0x01},
-        .payload_len = 3
+        .payload = {0x00, 0x00, 0x01, 0x01},
+        .payload_len = 4
       });
     } else if (req_on_state_ & static_cast<uint32_t>(LevoitState::MIST_LEVEL_2)) {
       send_command_(LevoitCommand {
         .payloadType = LevoitPayloadType::SET_MIST_LEVEL,
         .packetType = LevoitPacketType::SEND_MESSAGE,
-        .payload = {0x00, 0x00, 0x02},
-        .payload_len = 3
+        .payload = {0x00, 0x00, 0x01, 0x02},
+        .payload_len = 4
       });
     } else if (req_on_state_ & static_cast<uint32_t>(LevoitState::MIST_LEVEL_3)) {
       send_command_(LevoitCommand {
         .payloadType = LevoitPayloadType::SET_MIST_LEVEL,
         .packetType = LevoitPacketType::SEND_MESSAGE,
-        .payload = {0x00, 0x00, 0x03},
-        .payload_len = 3
+        .payload = {0x00, 0x00, 0x01, 0x03},
+        .payload_len = 4
       });
     } else if (req_on_state_ & static_cast<uint32_t>(LevoitState::MIST_LEVEL_4)) {
       send_command_(LevoitCommand {
         .payloadType = LevoitPayloadType::SET_MIST_LEVEL,
         .packetType = LevoitPacketType::SEND_MESSAGE,
-        .payload = {0x00, 0x00, 0x04},
-        .payload_len = 3
+        .payload = {0x00, 0x00, 0x01, 0x04},
+        .payload_len = 4
       });
     } else if (req_on_state_ & static_cast<uint32_t>(LevoitState::MIST_LEVEL_5)) {
       send_command_(LevoitCommand {
         .payloadType = LevoitPayloadType::SET_MIST_LEVEL,
         .packetType = LevoitPacketType::SEND_MESSAGE,
-        .payload = {0x00, 0x00, 0x05},
-        .payload_len = 3
+        .payload = {0x00, 0x00, 0x01, 0x05},
+        .payload_len = 4
       });
     } else if (req_on_state_ & static_cast<uint32_t>(LevoitState::MIST_LEVEL_6)) {
       send_command_(LevoitCommand {
         .payloadType = LevoitPayloadType::SET_MIST_LEVEL,
         .packetType = LevoitPacketType::SEND_MESSAGE,
-        .payload = {0x00, 0x00, 0x06},
-        .payload_len = 3
+        .payload = {0x00, 0x00, 0x01, 0x06},
+        .payload_len = 4
       });
     } else if (req_on_state_ & static_cast<uint32_t>(LevoitState::MIST_LEVEL_7)) {
       send_command_(LevoitCommand {
         .payloadType = LevoitPayloadType::SET_MIST_LEVEL,
         .packetType = LevoitPacketType::SEND_MESSAGE,
-        .payload = {0x00, 0x00, 0x07},
-        .payload_len = 3
+        .payload = {0x00, 0x00, 0x01, 0x07},
+        .payload_len = 4
       });
     } else if (req_on_state_ & static_cast<uint32_t>(LevoitState::MIST_LEVEL_8)) {
       send_command_(LevoitCommand {
         .payloadType = LevoitPayloadType::SET_MIST_LEVEL,
         .packetType = LevoitPacketType::SEND_MESSAGE,
-        .payload = {0x00, 0x00, 0x08},
-        .payload_len = 3
+        .payload = {0x00, 0x00, 0x01, 0x08},
+        .payload_len = 4
       });
     } else if (req_on_state_ & static_cast<uint32_t>(LevoitState::MIST_LEVEL_9)) {
       send_command_(LevoitCommand {
         .payloadType = LevoitPayloadType::SET_MIST_LEVEL,
         .packetType = LevoitPacketType::SEND_MESSAGE,
-        .payload = {0x00, 0x00, 0x09},
-        .payload_len = 3
+        .payload = {0x00, 0x00, 0x01, 0x09},
+        .payload_len = 4
       });
     }
 
@@ -298,8 +298,8 @@ void Levoit::command_sync_() {
       send_command_(LevoitCommand {
         .payloadType = LevoitPayloadType::SET_HUMIDITY_LEVEL,
         .packetType = LevoitPacketType::SEND_MESSAGE,
-        .payload = {0x00, humidity},
-        .payload_len = 2
+        .payload = {0x00, 0x00, humidity},
+        .payload_len = 3
       });
       // Clear the change flag after sending the command
       current_state_ &= ~static_cast<uint32_t>(LevoitState::TARGET_HUMIDITY_CHANGE);
