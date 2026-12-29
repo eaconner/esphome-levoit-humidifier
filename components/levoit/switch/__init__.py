@@ -4,10 +4,6 @@ from esphome.components import switch
 from esphome.const import (
     CONF_ID,
     CONF_POWER,
-    ICON_POWER,
-    ICON_BRIGHTNESS_5,
-    ICON_LIGHTBULB,
-    ICON_TIMER,
 )
 
 from .. import levoit_ns, CONF_LEVOIT_ID, Levoit
@@ -25,10 +21,10 @@ LevoitSwitchPurpose = levoit_ns.enum("LevoitSwitchPurpose")
 CONFIG_SCHEMA = (
     cv.Schema({
         cv.GenerateID(CONF_LEVOIT_ID): cv.use_id(Levoit),
-        cv.Optional(CONF_POWER): switch.switch_schema(LevoitSwitch, icon=ICON_POWER),
-        cv.Optional(CONF_DISPLAY_ON): switch.switch_schema(LevoitSwitch, icon=ICON_BRIGHTNESS_5),
-        cv.Optional(CONF_RGB_LIGHT_ON): switch.switch_schema(LevoitSwitch, icon=ICON_LIGHTBULB),
-        cv.Optional(CONF_AUTO_OFF): switch.switch_schema(LevoitSwitch, icon=ICON_TIMER),
+        cv.Optional(CONF_POWER): switch.switch_schema(LevoitSwitch, icon="mdi:power"),
+        cv.Optional(CONF_DISPLAY_ON): switch.switch_schema(LevoitSwitch, icon="mdi:monitor"),
+        cv.Optional(CONF_RGB_LIGHT_ON): switch.switch_schema(LevoitSwitch, icon="mdi:lightbulb"),
+        cv.Optional(CONF_AUTO_OFF): switch.switch_schema(LevoitSwitch, icon="mdi:timer"),
     })
 )
 

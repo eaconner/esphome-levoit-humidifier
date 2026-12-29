@@ -3,8 +3,6 @@ import esphome.config_validation as cv
 from esphome.components import binary_sensor
 from esphome.const import (
     CONF_ID,
-    ICON_WATER_PERCENT,
-    ICON_EYE,
 )
 
 from .. import levoit_ns, CONF_LEVOIT_ID, Levoit
@@ -21,8 +19,8 @@ LevoitBinarySensorPurpose = levoit_ns.enum("LevoitBinarySensorPurpose")
 CONFIG_SCHEMA = (
     cv.Schema({
         cv.GenerateID(CONF_LEVOIT_ID): cv.use_id(Levoit),
-        cv.Optional(CONF_WATER_TANK_INSTALLED): binary_sensor.binary_sensor_schema(LevoitBinarySensor, icon=ICON_EYE),
-        cv.Optional(CONF_WATER_LEVEL): binary_sensor.binary_sensor_schema(LevoitBinarySensor, icon=ICON_WATER_PERCENT),
+        cv.Optional(CONF_WATER_TANK_INSTALLED): binary_sensor.binary_sensor_schema(LevoitBinarySensor, icon="mdi:eye"),
+        cv.Optional(CONF_WATER_LEVEL): binary_sensor.binary_sensor_schema(LevoitBinarySensor, icon="mdi:water-percent"),
     })
 )
 

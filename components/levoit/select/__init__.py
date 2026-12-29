@@ -3,8 +3,6 @@ import esphome.config_validation as cv
 from esphome.components import select
 from esphome.const import (
     CONF_ID,
-    ICON_DATABASE,
-    ICON_LIGHTBULB,
     ENTITY_CATEGORY_CONFIG,
 )
 
@@ -22,8 +20,8 @@ LevoitSelectPurpose = levoit_ns.enum("LevoitSelectPurpose", True)
 CONFIG_SCHEMA = (
     cv.Schema({
         cv.GenerateID(CONF_LEVOIT_ID): cv.use_id(Levoit),
-        cv.Optional(CONF_MIST_LEVEL): select.select_schema(LevoitSelect, icon=ICON_DATABASE, entity_category=ENTITY_CATEGORY_CONFIG),
-        cv.Optional(CONF_WARM_LEVEL): select.select_schema(LevoitSelect, icon=ICON_LIGHTBULB, entity_category=ENTITY_CATEGORY_CONFIG),
+        cv.Optional(CONF_MIST_LEVEL): select.select_schema(LevoitSelect, icon="mdi:format-line-spacing", entity_category=ENTITY_CATEGORY_CONFIG),
+        cv.Optional(CONF_WARM_LEVEL): select.select_schema(LevoitSelect, icon="mdi:thermometer", entity_category=ENTITY_CATEGORY_CONFIG),
     })
 )
 

@@ -7,8 +7,6 @@ from esphome.const import (
     DEVICE_CLASS_TEMPERATURE,
     STATE_CLASS_MEASUREMENT,
     UNIT_PERCENT,
-    ICON_HUMIDITY,
-    ICON_THERMOMETER,
 )
 
 from .. import levoit_ns, CONF_LEVOIT_ID, Levoit
@@ -26,9 +24,9 @@ LevoitSensorPurpose = levoit_ns.enum("LevoitSensorPurpose")
 CONFIG_SCHEMA = (
     cv.Schema({
         cv.GenerateID(CONF_LEVOIT_ID): cv.use_id(Levoit),
-        cv.Optional(CONF_CURRENT_HUMIDITY): sensor.sensor_schema(LevoitSensor, unit_of_measurement=UNIT_PERCENT, icon=ICON_HUMIDITY, accuracy_decimals=0, state_class=STATE_CLASS_MEASUREMENT),
-        cv.Optional(CONF_TARGET_HUMIDITY): sensor.sensor_schema(LevoitSensor, unit_of_measurement=UNIT_PERCENT, icon=ICON_HUMIDITY, accuracy_decimals=0, state_class=STATE_CLASS_MEASUREMENT),
-        cv.Optional(CONF_TEMPERATURE): sensor.sensor_schema(LevoitSensor, unit_of_measurement=UNIT_CELSIUS, icon=ICON_THERMOMETER, accuracy_decimals=1, state_class=STATE_CLASS_MEASUREMENT),
+        cv.Optional(CONF_CURRENT_HUMIDITY): sensor.sensor_schema(LevoitSensor, unit_of_measurement=UNIT_PERCENT, icon="mdi:water-percent", accuracy_decimals=0, state_class=STATE_CLASS_MEASUREMENT),
+        cv.Optional(CONF_TARGET_HUMIDITY): sensor.sensor_schema(LevoitSensor, unit_of_measurement=UNIT_PERCENT, icon="mdi:water-percent", accuracy_decimals=0, state_class=STATE_CLASS_MEASUREMENT),
+        cv.Optional(CONF_TEMPERATURE): sensor.sensor_schema(LevoitSensor, unit_of_measurement=UNIT_CELSIUS, icon="mdi:thermometer", accuracy_decimals=1, state_class=STATE_CLASS_MEASUREMENT),
     })
 )
 
