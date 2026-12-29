@@ -3,8 +3,6 @@ import esphome.config_validation as cv
 from esphome.components import select
 from esphome.const import (
     CONF_ID,
-    CONF_MIST_LEVEL,
-    CONF_WARM_LEVEL,
     ICON_DATABASE,
     ICON_LIGHTBULB,
     ENTITY_CATEGORY_CONFIG,
@@ -14,6 +12,9 @@ from .. import levoit_ns, CONF_LEVOIT_ID, Levoit
 
 DEPENDENCIES = ["levoit"]
 CODEOWNERS = ["@eaconner"]
+
+CONF_MIST_LEVEL = "mist_level"
+CONF_WARM_LEVEL = "warm_level"
 
 LevoitSelect = levoit_ns.class_("LevoitSelect", cg.Component, select.Select)
 LevoitSelectPurpose = levoit_ns.enum("LevoitSelectPurpose", True)

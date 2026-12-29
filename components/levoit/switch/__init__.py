@@ -4,9 +4,6 @@ from esphome.components import switch
 from esphome.const import (
     CONF_ID,
     CONF_POWER,
-    CONF_DISPLAY_ON,
-    CONF_RGB_LIGHT_ON,
-    CONF_AUTO_OFF,
     ICON_POWER,
     ICON_BRIGHTNESS_5,
     ICON_LIGHTBULB,
@@ -17,6 +14,10 @@ from .. import levoit_ns, CONF_LEVOIT_ID, Levoit
 
 DEPENDENCIES = ["levoit"]
 CODEOWNERS = ["@eaconner"]
+
+CONF_DISPLAY_ON = "display_on"
+CONF_RGB_LIGHT_ON = "rgb_light_on"
+CONF_AUTO_OFF = "auto_off"
 
 LevoitSwitch = levoit_ns.class_("LevoitSwitch", switch.Switch, cg.Component)
 LevoitSwitchPurpose = levoit_ns.enum("LevoitSwitchPurpose")

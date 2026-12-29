@@ -3,19 +3,17 @@ import esphome.config_validation as cv
 from esphome.components import binary_sensor
 from esphome.const import (
     CONF_ID,
-    CONF_WATER_TANK_INSTALLED,
-    CONF_WATER_LEVEL,
     ICON_WATER_PERCENT,
     ICON_EYE,
-    DEVICE_CLASS_PROBLEM,
-    DEVICE_CLASS_DOOR,
-    STATE_CLASS_MEASUREMENT,
 )
 
 from .. import levoit_ns, CONF_LEVOIT_ID, Levoit
 
 DEPENDENCIES = ["levoit"]
 CODEOWNERS = ["@eaconner"]
+
+CONF_WATER_TANK_INSTALLED = "water_tank_installed"
+CONF_WATER_LEVEL = "water_level"
 
 LevoitBinarySensor = levoit_ns.class_("LevoitBinarySensor", cg.Component, binary_sensor.BinarySensor)
 LevoitBinarySensorPurpose = levoit_ns.enum("LevoitBinarySensorPurpose")

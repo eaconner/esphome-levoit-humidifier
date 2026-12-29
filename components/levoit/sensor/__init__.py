@@ -3,9 +3,6 @@ import esphome.config_validation as cv
 from esphome.components import sensor
 from esphome.const import (
     CONF_ID,
-    CONF_CURRENT_HUMIDITY,
-    CONF_TARGET_HUMIDITY,
-    CONF_TEMPERATURE,
     DEVICE_CLASS_HUMIDITY,
     DEVICE_CLASS_TEMPERATURE,
     STATE_CLASS_MEASUREMENT,
@@ -18,6 +15,10 @@ from .. import levoit_ns, CONF_LEVOIT_ID, Levoit
 
 DEPENDENCIES = ["levoit"]
 CODEOWNERS = ["@eaconner"]
+
+CONF_CURRENT_HUMIDITY = "current_humidity"
+CONF_TARGET_HUMIDITY = "target_humidity"
+CONF_TEMPERATURE = "temperature"
 
 LevoitSensor = levoit_ns.class_("LevoitSensor", cg.Component, sensor.Sensor)
 LevoitSensorPurpose = levoit_ns.enum("LevoitSensorPurpose")
