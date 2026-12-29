@@ -29,30 +29,33 @@ enum class LevoitPayloadType : uint32_t {
 
 enum class LevoitState : uint32_t {
   POWER               = 1 << 0,
-  TANK                = 1 << 1,
-  // FAN_AUTO            = 1 << 2,
-  // FAN_SLEEP           = 1 << 3,
-  // DISPLAY             = 1 << 4,
-  // DISPLAY_LOCK        = 1 << 5,
-  // FAN_SPEED1          = 1 << 6,
-  HUMIDITY            = 1 << 7,
-  // FAN_SPEED3          = 1 << 8,
-  // FAN_SPEED4          = 1 << 9,
-  // NIGHTLIGHT_OFF      = 1 << 10,
-  // NIGHTLIGHT_LOW      = 1 << 11,
-  // NIGHTLIGHT_HIGH     = 1 << 12,
-  // AUTO_DEFAULT        = 1 << 13,
-  // AUTO_QUIET          = 1 << 14,
-  // AUTO_EFFICIENT      = 1 << 15,
-  // AIR_QUALITY_CHANGE  = 1 << 16,
-  // PM25_NAN            = 1 << 17,
-  // PM25_CHANGE         = 1 << 18,
-  // WIFI_CONNECTED      = 1 << 19,
-  // HA_CONNECTED        = 1 << 20,
-  // FILTER_RESET        = 1 << 21,
-  // WIFI_LIGHT_SOLID    = 1 << 22,
-  // WIFI_LIGHT_FLASH    = 1 << 23,
-  // WIFI_LIGHT_OFF      = 1 << 24
+  TANK_INSTALLED      = 1 << 1,
+  WATER_LEVEL         = 1 << 2,
+  DISPLAY             = 1 << 3,
+  AUTO_OFF            = 1 << 4,
+  RGB_LIGHT_ON        = 1 << 5,
+  MIST_LEVEL_1        = 1 << 6,
+  MIST_LEVEL_2        = 1 << 7,
+  MIST_LEVEL_3        = 1 << 8,
+  MIST_LEVEL_4        = 1 << 9,
+  MIST_LEVEL_5        = 1 << 10,
+  MIST_LEVEL_6        = 1 << 11,
+  MIST_LEVEL_7        = 1 << 12,
+  MIST_LEVEL_8        = 1 << 13,
+  MIST_LEVEL_9        = 1 << 14,
+  WARM_LEVEL_0        = 1 << 15,
+  WARM_LEVEL_1        = 1 << 16,
+  WARM_LEVEL_2        = 1 << 17,
+  WARM_LEVEL_3        = 1 << 18,
+  TARGET_HUMIDITY     = 1 << 19,
+  CURRENT_HUMIDITY    = 1 << 20,
+  CURRENT_TEMPERATURE = 1 << 21,
+  RGB_LIGHT_MODE      = 1 << 22,
+  WIFI_CONNECTED     = 1 << 23,
+  HA_CONNECTED       = 1 << 24,
+  WIFI_LIGHT_SOLID    = 1 << 25,
+  WIFI_LIGHT_FLASH    = 1 << 26,
+  WIFI_LIGHT_OFF      = 1 << 27
 };
 
 struct LevoitStateListener {
@@ -89,6 +92,9 @@ class Levoit : public Component, public uart::UARTDevice {
   void register_state_listener(uint32_t changeMask, const std::function<void(uint32_t currentBits)> &func);
   void set_request_state(uint32_t onMask, uint32_t offMask, bool acquireMutex = true);
   uint32_t get_model_specific_payload_type(LevoitPayloadType type);
+  bool is_ready() { return device_model_ != LevoitDeviceModel::NONE; }
+  uint32_t get_current_state() { return current_state_; }
+  void send_rgb_light_command(uint8_t r, uint8_t g, uint8_t b);
 
  protected:
   QueueHandle_t rx_queue_;

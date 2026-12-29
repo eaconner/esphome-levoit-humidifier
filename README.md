@@ -4,6 +4,20 @@ Modifications to make a Levoit OasisMist Humidifier use ESPHome local control. T
 ## Supported Devices
 * LHU-O451S-WUSR - Levoit OasisMist Smart Humidifier (Confirmed)
 
+## Supported Features
+* **Power Control** - Turn the humidifier on/off
+* **Mist Level** - Adjust mist level (1-9)
+* **Warm Level** - Adjust warm mist level (0-3)
+* **Target Humidity** - Set target humidity (40-80%)
+* **Current Humidity** - Monitor current humidity level
+* **Temperature** - Monitor current temperature
+* **Water Tank** - Detect if water tank is installed/removed
+* **Water Level** - Detect if water level is empty
+* **RGB Light** - Control RGB light with color and brightness
+* **Display Control** - Turn display on/off
+* **Auto Off** - Enable/disable auto off timer
+* **WiFi Status LED** - Control WiFi status LED
+
 ## Disassembly
 * In progress...
 
@@ -31,6 +45,19 @@ esptool write-flash 0x00 levoit-humidifier-firmware.bin
 Disconnect and reconnect the USB UART to make sure the ESP32 restarts. Once powered, check to make sure the ESP32 connects to your wireless network.
 
 After confirming, reassemble, and enjoy :)
+
+## Configuration Variables
+* `model` - Device model (default: A451S)
+* `command_delay` - Delay between commands in milliseconds (default: 300ms)
+* `command_timeout` - Timeout waiting for command acknowledgment in milliseconds (default: 200ms)
+* `status_poll_seconds` - Seconds between status polls (default: 0, disabled)
+
+## Subcomponents
+* `sensor` - Current humidity, target humidity, temperature
+* `select` - Mist level (1-9), warm level (0-3)
+* `switch` - Power, display, RGB light, auto off
+* `light` - RGB light with color control
+* `binary_sensor` - Water tank installed, water level
 
 # Contributing
 All contributions are welcome! Please open an issue or a PR.

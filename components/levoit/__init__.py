@@ -20,6 +20,13 @@ VALID_MODELS = ["A451S"]
 levoit_ns = cg.esphome_ns.namespace("levoit")
 Levoit = levoit_ns.class_("Levoit", cg.Component, uart.UARTDevice)
 
+# Import subcomponent schemas
+from . import sensor
+from . import select
+from . import switch
+from . import light
+from . import binary_sensor
+
 CONFIG_SCHEMA = cv.Schema({
     cv.GenerateID(): cv.declare_id(Levoit),
     cv.Optional(CONF_LEVOIT_MODEL, default="A451S"): cv.All(cv.string, cv.one_of(*VALID_MODELS)),

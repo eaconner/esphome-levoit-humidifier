@@ -35,3 +35,66 @@ uart:
   tx_pin: GPIO17
   rx_pin: GPIO16
   baud_rate: 115200
+
+levoit:
+  id: my_humidifier
+  model: A451S
+  command_delay: 300
+  command_timeout: 200
+  status_poll_seconds: 60
+
+sensor:
+  - platform: levoit
+    levoit_id: my_humidifier
+    current_humidity:
+      name: "Current Humidity"
+      id: current_humidity
+    target_humidity:
+      name: "Target Humidity"
+      id: target_humidity
+    temperature:
+      name: "Temperature"
+      id: temperature
+
+select:
+  - platform: levoit
+    levoit_id: my_humidifier
+    mist_level:
+      name: "Mist Level"
+      id: mist_level
+    warm_level:
+      name: "Warm Level"
+      id: warm_level
+
+switch:
+  - platform: levoit
+    levoit_id: my_humidifier
+    power:
+      name: "Power"
+      id: power_switch
+    display_on:
+      name: "Display"
+      id: display_switch
+    rgb_light_on:
+      name: "RGB Light"
+      id: rgb_light_switch
+    auto_off:
+      name: "Auto Off"
+      id: auto_off_switch
+
+light:
+  - platform: levoit
+    levoit_id: my_humidifier
+    light:
+      name: "RGB Light"
+      id: rgb_light
+
+binary_sensor:
+  - platform: levoit
+    levoit_id: my_humidifier
+    water_tank_installed:
+      name: "Water Tank Installed"
+      id: water_tank_installed
+    water_level:
+      name: "Water Level"
+      id: water_level
