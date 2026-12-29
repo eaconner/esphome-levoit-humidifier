@@ -30,9 +30,11 @@ async def to_code(config):
     parent = await cg.get_variable(config[CONF_LEVOIT_ID])
 
     if config_mist_level := config.get(CONF_MIST_LEVEL):
-        var = await select.new_select(config_mist_level, parent, LevoitSelectPurpose.MIST_LEVEL)
+        var = cg.new_Pvariable(config_mist_level[CONF_ID], parent, LevoitSelectPurpose.MIST_LEVEL)
+        await select.register_select(var, config_mist_level, options=["1", "2", "3", "4", "5", "6", "7", "8", "9"])
         await cg.register_component(var, config_mist_level)
 
     if config_warm_level := config.get(CONF_WARM_LEVEL):
-        var = await select.new_select(config_warm_level, parent, LevoitSelectPurpose.WARM_LEVEL)
+        var = cg.new_Pvariable(config_warm_level[CONF_ID], parent, LevoitSelectPurpose.WARM_LEVEL)
+        await select.register_select(var, config_warm_level, options=["0", "1", "2", "3"])
         await cg.register_component(var, config_warm_level)

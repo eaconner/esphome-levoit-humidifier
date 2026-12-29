@@ -20,6 +20,8 @@ class LevoitSelect : public Component, public select::Select {
   void dump_config() override;
 
  protected:
+  void update_state_();
+
   Levoit *parent_;
   LevoitSelectPurpose purpose_;
 };

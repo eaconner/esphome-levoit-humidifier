@@ -19,16 +19,19 @@ light::LightTraits LevoitLight::get_traits() {
 }
 
 void LevoitLight::write_state(light::LightState *state) {
-  float brightness;
-  auto color = state->current_values_as_rgb(&brightness, state->is_rgbw());
+  // Get the color values from the state
+  auto values = state->current_values;
+  float red = values.get_red();
+  float green = values.get_green();
+  float blue = values.get_blue();
+  float brightness = values.get_brightness();
 
-  ESP_LOGV(TAG, "Setting light: r=%f, g=%f, b=%f, brightness=%f",
-    color.get_red(), color.get_green(), color.get_blue(), brightness);
+  ESP_LOGV(TAG, "Setting light: r=%f, g=%f, b=%f, brightness=%f", red, green, blue, brightness);
 
   // Convert brightness (0.0-1.0) to RGB values
-  uint8_t r = (uint8_t)(color.get_red() * brightness * 255.0f);
-  uint8_t g = (uint8_t)(color.get_green() * brightness * 255.0f);
-  uint8_t b = (uint8_t)(color.get_blue() * brightness * 255.0f);
+  uint8_t r = (uint8_t)(red * brightness * 255.0f);
+  uint8_t g = (uint8_t)(green * brightness * 255.0f);
+  uint8_t b = (uint8_t)(blue * brightness * 255.0f);
 
   // Send RGB light command
   // Payload format: {0x00, 0x01, r, g, b, 0x00, 0x00}

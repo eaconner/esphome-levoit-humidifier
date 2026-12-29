@@ -47,15 +47,14 @@ enum class LevoitState : uint32_t {
   WARM_LEVEL_1        = 1 << 16,
   WARM_LEVEL_2        = 1 << 17,
   WARM_LEVEL_3        = 1 << 18,
-  TARGET_HUMIDITY     = 1 << 19,
-  CURRENT_HUMIDITY    = 1 << 20,
-  CURRENT_TEMPERATURE = 1 << 21,
-  RGB_LIGHT_MODE      = 1 << 22,
-  WIFI_CONNECTED     = 1 << 23,
-  HA_CONNECTED       = 1 << 24,
-  WIFI_LIGHT_SOLID    = 1 << 25,
-  WIFI_LIGHT_FLASH    = 1 << 26,
-  WIFI_LIGHT_OFF      = 1 << 27
+  TARGET_HUMIDITY_CHANGE = 1 << 19,
+  CURRENT_HUMIDITY_CHANGE = 1 << 20,
+  TEMPERATURE_CHANGE  = 1 << 21,
+  WIFI_CONNECTED      = 1 << 22,
+  HA_CONNECTED        = 1 << 23,
+  WIFI_LIGHT_SOLID    = 1 << 24,
+  WIFI_LIGHT_FLASH    = 1 << 25,
+  WIFI_LIGHT_OFF      = 1 << 26
 };
 
 struct LevoitStateListener {
@@ -96,6 +95,12 @@ class Levoit : public Component, public uart::UARTDevice {
   uint32_t get_current_state() { return current_state_; }
   void send_rgb_light_command(uint8_t r, uint8_t g, uint8_t b);
 
+  // Analog values, guarded by stateChangeMutex_
+  uint8_t target_humidity = 0;
+  uint8_t current_humidity = 0;
+  uint8_t temperature = 0;
+  uint8_t rgb_color[3] = {0};
+
  protected:
   QueueHandle_t rx_queue_;
   QueueHandle_t tx_queue_;
@@ -124,7 +129,7 @@ class Levoit : public Component, public uart::UARTDevice {
   void set_bit_(uint32_t &state, bool condition, LevoitState bit);
   bool validate_message_();
   void handle_payload_(LevoitPayloadType type, uint8_t *payload, size_t len);
-  
+
 };
 
 }  // namespace levoit

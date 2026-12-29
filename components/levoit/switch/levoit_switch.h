@@ -7,22 +7,19 @@
 namespace esphome {
 namespace levoit {
 
-enum LevoitSwitchPurpose {
-  MASTER_POWER,
-  DISPLAY_ON,
-  RGB_LIGHT_ON,
-  AUTO_OFF,
-};
+enum LevoitSwitchPurpose : uint8_t { MASTER_POWER, DISPLAY_ON, RGB_LIGHT_ON, AUTO_OFF };
 
-class LevoitSwitch : public switch::Switch, public Component {
+class LevoitSwitch : public switch_::Switch, public Component {
  public:
   LevoitSwitch(Levoit *parent, LevoitSwitchPurpose purpose) : parent_(parent), purpose_(purpose) {}
   void setup() override;
-  void turn_on() override;
-  void turn_off() override;
   void dump_config() override;
 
  protected:
+  void write_state(bool state) override;
+  void update_state_();
+  uint32_t get_mask_(LevoitSwitchPurpose purpose);
+
   Levoit *parent_;
   LevoitSwitchPurpose purpose_;
 };

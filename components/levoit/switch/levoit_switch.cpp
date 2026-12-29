@@ -24,63 +24,31 @@ void LevoitSwitch::setup() {
   this->update_state_();
 }
 
-void LevoitSwitch::turn_on() {
-  ESP_LOGV(TAG, "Turning on %s switch",
-    this->purpose_ == LevoitSwitchPurpose::MASTER_POWER ? "master power" :
-    this->purpose_ == LevoitSwitchPurpose::DISPLAY_ON ? "display" :
-    this->purpose_ == LevoitSwitchPurpose::RGB_LIGHT_ON ? "RGB light" :
-    this->purpose_ == LevoitSwitchPurpose::AUTO_OFF ? "auto off" : "unknown");
-
-  if (this->purpose_ == LevoitSwitchPurpose::MASTER_POWER) {
-    this->parent_->set_request_state(
-      static_cast<uint32_t>(LevoitState::POWER),
-      0
-    );
-  } else if (this->purpose_ == LevoitSwitchPurpose::DISPLAY_ON) {
-    this->parent_->set_request_state(
-      static_cast<uint32_t>(LevoitState::DISPLAY),
-      0
-    );
-  } else if (this->purpose_ == LevoitSwitchPurpose::RGB_LIGHT_ON) {
-    this->parent_->set_request_state(
-      static_cast<uint32_t>(LevoitState::RGB_LIGHT_ON),
-      0
-    );
-  } else if (this->purpose_ == LevoitSwitchPurpose::AUTO_OFF) {
-    this->parent_->set_request_state(
-      static_cast<uint32_t>(LevoitState::AUTO_OFF),
-      0
-    );
+uint32_t LevoitSwitch::get_mask_(LevoitSwitchPurpose purpose) {
+  switch (purpose) {
+    case LevoitSwitchPurpose::MASTER_POWER: return static_cast<uint32_t>(LevoitState::POWER);
+    case LevoitSwitchPurpose::DISPLAY_ON: return static_cast<uint32_t>(LevoitState::DISPLAY);
+    case LevoitSwitchPurpose::RGB_LIGHT_ON: return static_cast<uint32_t>(LevoitState::RGB_LIGHT_ON);
+    case LevoitSwitchPurpose::AUTO_OFF: return static_cast<uint32_t>(LevoitState::AUTO_OFF);
+    default: return 0;
   }
 }
 
-void LevoitSwitch::turn_off() {
-  ESP_LOGV(TAG, "Turning off %s switch",
+void LevoitSwitch::write_state(bool state) {
+  ESP_LOGV(TAG, "Setting %s switch to %s",
     this->purpose_ == LevoitSwitchPurpose::MASTER_POWER ? "master power" :
     this->purpose_ == LevoitSwitchPurpose::DISPLAY_ON ? "display" :
     this->purpose_ == LevoitSwitchPurpose::RGB_LIGHT_ON ? "RGB light" :
-    this->purpose_ == LevoitSwitchPurpose::AUTO_OFF ? "auto off" : "unknown");
+    this->purpose_ == LevoitSwitchPurpose::AUTO_OFF ? "auto off" : "unknown",
+    state ? "on" : "off");
 
-  if (this->purpose_ == LevoitSwitchPurpose::MASTER_POWER) {
-    this->parent_->set_request_state(
-      0,
-      static_cast<uint32_t>(LevoitState::POWER)
-    );
-  } else if (this->purpose_ == LevoitSwitchPurpose::DISPLAY_ON) {
-    this->parent_->set_request_state(
-      0,
-      static_cast<uint32_t>(LevoitState::DISPLAY)
-    );
-  } else if (this->purpose_ == LevoitSwitchPurpose::RGB_LIGHT_ON) {
-    this->parent_->set_request_state(
-      0,
-      static_cast<uint32_t>(LevoitState::RGB_LIGHT_ON)
-    );
-  } else if (this->purpose_ == LevoitSwitchPurpose::AUTO_OFF) {
-    this->parent_->set_request_state(
-      0,
-      static_cast<uint32_t>(LevoitState::AUTO_OFF)
-    );
+  uint32_t mask = this->get_mask_(this->purpose_);
+  if (mask) {
+    if (state) {
+      this->parent_->set_request_state(mask, 0);
+    } else {
+      this->parent_->set_request_state(0, mask);
+    }
   }
 }
 
@@ -104,7 +72,7 @@ void LevoitSwitch::dump_config() {
 
 void LevoitSwitch::update_state_() {
   if (!this->parent_->is_ready()) {
-    ESP_LOG_WARNING(this, "Levoit device is not ready yet");
+    ESP_LOGW(TAG, "Levoit device is not ready yet");
     return;
   }
 

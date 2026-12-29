@@ -19,6 +19,8 @@ class LevoitBinarySensor : public Component, public binary_sensor::BinarySensor 
   void dump_config() override;
 
  protected:
+  void update_state_();
+
   Levoit *parent_;
   LevoitBinarySensorPurpose purpose_;
 };

@@ -292,15 +292,17 @@ void Levoit::command_sync_() {
     }
 
     // Target Humidity
-    if (req_on_state_ & static_cast<uint32_t>(LevoitState::TARGET_HUMIDITY)) {
-      // Extract humidity level from the state bits
-      uint8_t humidity = (current_state_ >> 16) & 0xFF;
+    if (req_on_state_ & static_cast<uint32_t>(LevoitState::TARGET_HUMIDITY_CHANGE)) {
+      // Use the stored target humidity value
+      uint8_t humidity = this->target_humidity;
       send_command_(LevoitCommand {
         .payloadType = LevoitPayloadType::SET_HUMIDITY_LEVEL,
         .packetType = LevoitPacketType::SEND_MESSAGE,
         .payload = {0x00, humidity},
         .payload_len = 2
       });
+      // Clear the change flag after sending the command
+      current_state_ &= ~static_cast<uint32_t>(LevoitState::TARGET_HUMIDITY_CHANGE);
     }
 
     if (req_off_state_ & static_cast<uint32_t>(LevoitState::TANK_INSTALLED))
@@ -434,7 +436,7 @@ void Levoit::handle_payload_(LevoitPayloadType type, uint8_t *payload, size_t le
 
   ESP_LOGV(TAG, "Received command (%06lx): %s", (uint32_t) payloadType, format_hex_pretty(payload, len).c_str());
 
-  if (payloadType == static_cast<LevoitPayloadType>(get_model_specific_payload_type(LevoitPayloadType::STATUS_RESPONSE))
+  if (payloadType == static_cast<LevoitPayloadType>(get_model_specific_payload_type(LevoitPayloadType::STATUS_REQUEST))
         || payloadType == static_cast<LevoitPayloadType>(get_model_specific_payload_type(LevoitPayloadType::AUTO_STATUS))) {
     if (xSemaphoreTake(stateChangeMutex_, portMAX_DELAY) == pdTRUE) {
       uint32_t previousState = current_state_;
@@ -462,39 +464,83 @@ void Levoit::handle_payload_(LevoitPayloadType type, uint8_t *payload, size_t le
       bool tank_installed = payload[6] == 0x01;  // payload[6] = frame byte 15
       bool water_level_ok = payload[9] == 0x00;  // payload[9] = frame byte 18 (0x00 = NOT EMPTY)
 
-      uint8_t target_humidity = payload[10];  // payload[10] = frame byte 19
-      uint8_t current_humidity = payload[11];  // payload[11] = frame byte 20
-      uint8_t current_temperature = payload[12];  // payload[12] = frame byte 21
+      uint8_t new_target_humidity = payload[10];  // payload[10] = frame byte 19
+      uint8_t new_current_humidity = payload[11];  // payload[11] = frame byte 20
+      uint8_t new_temperature = payload[12];  // payload[12] = frame byte 21
 
       uint8_t mist_level = payload[14];  // payload[14] = frame byte 23
       uint8_t warm_level = payload[15];  // payload[15] = frame byte 24
 
       bool rgb_light_on = payload[17] == 0x01;  // payload[17] = frame byte 26
-      uint8_t rgb_light_mode = payload[18];  // payload[18] = frame byte 27
 
       // Extract RGB color from payload[19-21] (frame bytes 28-30)
-      uint8_t rgb_color[3] = {payload[19], payload[20], payload[21]};
+      uint8_t new_rgb_color[3] = {payload[19], payload[20], payload[21]};
 
+      // Set binary state bits
       set_bit_(current_state_, power, LevoitState::POWER);
       set_bit_(current_state_, tank_installed, LevoitState::TANK_INSTALLED);
       set_bit_(current_state_, water_level_ok, LevoitState::WATER_LEVEL);
+      set_bit_(current_state_, rgb_light_on, LevoitState::RGB_LIGHT_ON);
 
-      // Store humidity and temperature in state bits (bytes 16-23)
-      uint32_t humidity_state = (uint32_t)target_humidity << 16;
-      uint32_t temperature_state = (uint32_t)current_temperature << 24;
-      current_state_ = (current_state_ & 0x0000FFFF) | humidity_state | temperature_state;
+      // Set one-hot level bits for mist level (1-9)
+      uint32_t mist_level_bits = 0;
+      switch (mist_level) {
+        case 1: mist_level_bits = static_cast<uint32_t>(LevoitState::MIST_LEVEL_1); break;
+        case 2: mist_level_bits = static_cast<uint32_t>(LevoitState::MIST_LEVEL_2); break;
+        case 3: mist_level_bits = static_cast<uint32_t>(LevoitState::MIST_LEVEL_3); break;
+        case 4: mist_level_bits = static_cast<uint32_t>(LevoitState::MIST_LEVEL_4); break;
+        case 5: mist_level_bits = static_cast<uint32_t>(LevoitState::MIST_LEVEL_5); break;
+        case 6: mist_level_bits = static_cast<uint32_t>(LevoitState::MIST_LEVEL_6); break;
+        case 7: mist_level_bits = static_cast<uint32_t>(LevoitState::MIST_LEVEL_7); break;
+        case 8: mist_level_bits = static_cast<uint32_t>(LevoitState::MIST_LEVEL_8); break;
+        case 9: mist_level_bits = static_cast<uint32_t>(LevoitState::MIST_LEVEL_9); break;
+      }
+      // Clear all mist level bits and set the new one
+      current_state_ &= ~(static_cast<uint32_t>(LevoitState::MIST_LEVEL_1) |
+                          static_cast<uint32_t>(LevoitState::MIST_LEVEL_2) |
+                          static_cast<uint32_t>(LevoitState::MIST_LEVEL_3) |
+                          static_cast<uint32_t>(LevoitState::MIST_LEVEL_4) |
+                          static_cast<uint32_t>(LevoitState::MIST_LEVEL_5) |
+                          static_cast<uint32_t>(LevoitState::MIST_LEVEL_6) |
+                          static_cast<uint32_t>(LevoitState::MIST_LEVEL_7) |
+                          static_cast<uint32_t>(LevoitState::MIST_LEVEL_8) |
+                          static_cast<uint32_t>(LevoitState::MIST_LEVEL_9));
+      current_state_ |= mist_level_bits;
 
-      // Store mist level in state bits (bytes 24-31)
-      uint32_t mist_state = (uint32_t)mist_level << 8;
-      current_state_ = (current_state_ & 0xFFFFFF00) | (current_state_ & 0x000000FF) | mist_state;
+      // Set one-hot level bits for warm level (0-3)
+      uint32_t warm_level_bits = 0;
+      switch (warm_level) {
+        case 0: warm_level_bits = static_cast<uint32_t>(LevoitState::WARM_LEVEL_0); break;
+        case 1: warm_level_bits = static_cast<uint32_t>(LevoitState::WARM_LEVEL_1); break;
+        case 2: warm_level_bits = static_cast<uint32_t>(LevoitState::WARM_LEVEL_2); break;
+        case 3: warm_level_bits = static_cast<uint32_t>(LevoitState::WARM_LEVEL_3); break;
+      }
+      // Clear all warm level bits and set the new one
+      current_state_ &= ~(static_cast<uint32_t>(LevoitState::WARM_LEVEL_0) |
+                          static_cast<uint32_t>(LevoitState::WARM_LEVEL_1) |
+                          static_cast<uint32_t>(LevoitState::WARM_LEVEL_2) |
+                          static_cast<uint32_t>(LevoitState::WARM_LEVEL_3));
+      current_state_ |= warm_level_bits;
 
-      // Store warm level in state bits (bytes 32-39)
-      uint32_t warm_state = (uint32_t)warm_level << 16;
-      current_state_ = (current_state_ & 0xFFFF00FF) | warm_state;
+      // Check if analog values changed and set change flags
+      bool target_humidity_changed = (new_target_humidity != this->target_humidity);
+      bool current_humidity_changed = (new_current_humidity != this->current_humidity);
+      bool temperature_changed = (new_temperature != this->temperature);
 
-      // Store RGB light state in state bits (bytes 40-47)
-      uint32_t rgb_state = (uint32_t)rgb_light_mode << 16;
-      current_state_ = (current_state_ & 0xFF00FFFF) | rgb_state;
+      // Store analog values
+      this->target_humidity = new_target_humidity;
+      this->current_humidity = new_current_humidity;
+      this->temperature = new_temperature;
+
+      // Set change flag bits
+      set_bit_(current_state_, target_humidity_changed, LevoitState::TARGET_HUMIDITY_CHANGE);
+      set_bit_(current_state_, current_humidity_changed, LevoitState::CURRENT_HUMIDITY_CHANGE);
+      set_bit_(current_state_, temperature_changed, LevoitState::TEMPERATURE_CHANGE);
+
+      // Store RGB color
+      this->rgb_color[0] = new_rgb_color[0];
+      this->rgb_color[1] = new_rgb_color[1];
+      this->rgb_color[2] = new_rgb_color[2];
 
       if (previousState != current_state_) {
         ESP_LOGV(TAG, "State Changed from %lu to %lu", previousState, current_state_);

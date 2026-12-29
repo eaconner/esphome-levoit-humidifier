@@ -7,7 +7,7 @@
 namespace esphome {
 namespace levoit {
 
-enum LevoitSensorPurpose {
+enum LevoitSensorPurpose : uint8_t {
   CURRENT_HUMIDITY,
   TARGET_HUMIDITY,
   TEMPERATURE,
@@ -20,6 +20,8 @@ class LevoitSensor : public Component, public sensor::Sensor {
   void dump_config() override;
 
  protected:
+  void update_state_();
+
   Levoit *parent_;
   LevoitSensorPurpose purpose_;
 };

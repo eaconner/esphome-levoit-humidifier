@@ -41,15 +41,16 @@ void LevoitSelect::control(const std::string &value) {
   if (this->purpose_ == LevoitSelectPurpose::MIST_LEVEL) {
     // Parse mist level (1-9)
     int level = 0;
-    try {
-      level = std::stoi(value);
-    } catch (...) {
-      ESP_LOGWARNING(TAG, "Invalid mist level: %s", value.c_str());
+    // Simple string to int conversion without exceptions
+    if (value.length() == 1 && value[0] >= '1' && value[0] <= '9') {
+      level = value[0] - '0';
+    } else {
+      ESP_LOGW(TAG, "Invalid mist level: %s", value.c_str());
       return;
     }
 
     if (level < 1 || level > 9) {
-      ESP_LOGWARNING(TAG, "Mist level must be between 1 and 9");
+      ESP_LOGW(TAG, "Mist level must be between 1 and 9");
       return;
     }
 
@@ -85,15 +86,16 @@ void LevoitSelect::control(const std::string &value) {
   } else if (this->purpose_ == LevoitSelectPurpose::WARM_LEVEL) {
     // Parse warm level (0-3)
     int level = 0;
-    try {
-      level = std::stoi(value);
-    } catch (...) {
-      ESP_LOGWARNING(TAG, "Invalid warm level: %s", value.c_str());
+    // Simple string to int conversion without exceptions
+    if (value.length() == 1 && value[0] >= '0' && value[0] <= '3') {
+      level = value[0] - '0';
+    } else {
+      ESP_LOGW(TAG, "Invalid warm level: %s", value.c_str());
       return;
     }
 
     if (level < 0 || level > 3) {
-      ESP_LOGWARNING(TAG, "Warm level must be between 0 and 3");
+      ESP_LOGW(TAG, "Warm level must be between 0 and 3");
       return;
     }
 
@@ -134,7 +136,7 @@ void LevoitSelect::dump_config() {
 
 void LevoitSelect::update_state_() {
   if (!this->parent_->is_ready()) {
-    ESP_LOG_WARNING(this, "Levoit device is not ready yet");
+    ESP_LOGW(TAG, "Levoit device is not ready yet");
     return;
   }
 

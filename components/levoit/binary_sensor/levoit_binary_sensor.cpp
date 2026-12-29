@@ -36,7 +36,7 @@ void LevoitBinarySensor::dump_config() {
 
 void LevoitBinarySensor::update_state_() {
   if (!this->parent_->is_ready()) {
-    ESP_LOG_WARNING(this, "Levoit device is not ready yet");
+    ESP_LOGW(TAG, "Levoit device is not ready yet");
     return;
   }
 
@@ -45,16 +45,14 @@ void LevoitBinarySensor::update_state_() {
 
   switch (this->purpose_) {
     case LevoitBinarySensorPurpose::WATER_TANK_INSTALLED: {
-      // Extract water tank installed from state bits (byte 15)
-      bool tank_installed = (current_state >> 8) & 0x01;
+      bool tank_installed = (current_state & static_cast<uint32_t>(LevoitState::TANK_INSTALLED)) != 0;
       ESP_LOGV(TAG, "Water tank installed: %s", tank_installed ? "yes" : "no");
       this->publish_state(tank_installed);
       break;
     }
     case LevoitBinarySensorPurpose::WATER_LEVEL: {
-      // Extract water level from state bits (byte 18)
       // 0x00 = NOT EMPTY (good), 0x01 = EMPTY (bad)
-      bool water_level_ok = (current_state >> 16) & 0x01;
+      bool water_level_ok = (current_state & static_cast<uint32_t>(LevoitState::WATER_LEVEL)) != 0;
       ESP_LOGV(TAG, "Water level: %s", water_level_ok ? "OK" : "EMPTY");
       this->publish_state(water_level_ok);
       break;

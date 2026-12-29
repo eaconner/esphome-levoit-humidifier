@@ -10,7 +10,9 @@ esp32:
       CONFIG_FREERTOS_UNICORE: y
 
 external_components:
-  - source: github://eaconner/esphome-levoit-humidifier
+  - source:
+      type: local
+      path: ./components
     components: [levoit]
 
 logger:
@@ -18,8 +20,8 @@ logger:
 
 # Enable Home Assistant API
 api:
-  encryption:
-    key: !secret encryption_key
+  # encryption:
+  #   key: !secret encryption_key
 
 ota:
   platform: esphome
@@ -45,7 +47,7 @@ levoit:
 
 sensor:
   - platform: levoit
-    levoit_id: my_humidifier
+    levoit: my_humidifier
     current_humidity:
       name: "Current Humidity"
       id: current_humidity
@@ -58,7 +60,7 @@ sensor:
 
 select:
   - platform: levoit
-    levoit_id: my_humidifier
+    levoit: my_humidifier
     mist_level:
       name: "Mist Level"
       id: mist_level
@@ -68,7 +70,7 @@ select:
 
 switch:
   - platform: levoit
-    levoit_id: my_humidifier
+    levoit: my_humidifier
     power:
       name: "Power"
       id: power_switch
@@ -84,14 +86,13 @@ switch:
 
 light:
   - platform: levoit
-    levoit_id: my_humidifier
-    light:
-      name: "RGB Light"
-      id: rgb_light
+    levoit: my_humidifier
+    name: "RGB Light"
+    id: rgb_light
 
 binary_sensor:
   - platform: levoit
-    levoit_id: my_humidifier
+    levoit: my_humidifier
     water_tank_installed:
       name: "Water Tank Installed"
       id: water_tank_installed
