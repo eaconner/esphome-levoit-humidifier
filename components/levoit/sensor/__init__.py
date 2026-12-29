@@ -7,6 +7,7 @@ from esphome.const import (
     DEVICE_CLASS_TEMPERATURE,
     STATE_CLASS_MEASUREMENT,
     UNIT_PERCENT,
+    UNIT_CELSIUS,
 )
 
 from .. import levoit_ns, CONF_LEVOIT_ID, Levoit
